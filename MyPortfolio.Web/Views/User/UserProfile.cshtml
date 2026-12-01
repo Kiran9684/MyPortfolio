@@ -10,7 +10,20 @@
         <div class ="col-12">
             <div class="position-relative d-inline-block mt-4 mb-1">
 
-                <img src="~/images/user_profile_pic_placeholder.png"
+                @{
+                    var userPicUrl = string.Empty;
+                    if (!string.IsNullOrWhiteSpace(Model.UserProfileId))
+                    {
+                        var userProfileId = new { imageId = Model.UserProfileId };
+                        userPicUrl = Url.Action("GetUserProfilePicture", "User", userProfileId);
+                    }
+                    else
+                    {
+                        userPicUrl = Url.Content("~/images/user_profile_pic_placeholder.png");
+                    }
+                }
+
+                <img src="@userPicUrl"
                      id="userimage"
                      class="img-thumbnail"
                      style="width: 150px; height: 150px; object-fit: cover;"

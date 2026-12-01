@@ -194,7 +194,6 @@ namespace MyPortfolio.Web.Controllers
         [Authorize]
         public async Task<IActionResult> UploadUserPicture(ProfilePictureUploadViewModel imageModel)
         {
-            //TODO: add logging statements
             if (ModelState.IsValid)
             {
                 

@@ -34,5 +34,7 @@ namespace MyPortfolio.Models.ViewModels
         [StringLength(10)]
         public string ZipCode { get; set; }
         public bool IsActive { get; set; }
+        public string UserProfileId { get; set; } = string.Empty;
+
     }
 }
