@@ -37,8 +37,7 @@ namespace MyPortfolio.Business
                 bool passwordValidity = _passwordHasher.VerifyPassword(new HashPasswordInfo() { HashedPassword = userInfo.PasswordHash, Salt = userInfo.PasswordSalt }, loginDetail.Password);
 
                 if (passwordValidity)
-                {
-                   
+                {            
                     if (userInfo.IsActive)
                     {
                         await _userRepository.UpdateUserLastLoginAsync(userInfo);
@@ -146,6 +145,11 @@ namespace MyPortfolio.Business
                     IsActive = user.IsActive
                 };
                 
+                if(user.ProfilePicture is  null)
+                {
+                    var imageId = await _userRepository.ReadUserImageIdAsync(int.Parse(userDetail.UserId));
+                    data.ViewData.UserProfileId = imageId.ToString() ?? string.Empty;
+                }
             }
             else
             {
@@ -200,17 +204,21 @@ namespace MyPortfolio.Business
                 Guid? publicProfilePicId = null;
                 var response = new ProfilePictureUpdateResponse() { ImageId = string.Empty};
                 //1. read user detail
-                var user = await _userRepository.FindUserAsync(userId:userDetail.UserId, emailAddress:userDetail.Email,readOnly:false, includeProfilePicture:true);
+                var user = await _userRepository.FindUserAsync(userId:userDetail.UserId, emailAddress:userDetail.Email,readOnly:false);
 
                 if(user != null)
                 {
-                    if (user.ProfilePicture != null)
+                    var userImageId = await _userRepository.ReadUserImageIdAsync(int.Parse(userDetail.UserId));
+                    if (userImageId != null) 
                     {
                         //over-write image info
                         publicProfilePicId = Guid.NewGuid();
-                        user.ProfilePicture.ImageData = imageData;
-                        user.ProfilePicture.ImageType = imageType;
-                        user.ProfilePicture.PublicImageId = publicProfilePicId;
+                        var image = await _userRepository.GetUserImageAsync((Guid)userImageId, user.Id, readOnly: false);
+
+                        image.ImageData = imageData;
+                        image.ImageType = imageType;
+                        image.PublicImageId = publicProfilePicId;
+                                        
                         _logger.LogInformation("[UpdateProfilePictureAsync] Existing profile picture found. Replacing image content. UserId: {UserId}", user.Id);
                     }
                     else
@@ -270,7 +278,7 @@ namespace MyPortfolio.Business
             UserImage userImage = new UserImage();
             AppResponse<UserImage> appResponse = null;
 
-            var image = await _userRepository.ReadUserImage(publicUsrImageId, int.Parse(userId));
+            var image = await _userRepository.GetUserImageAsync(publicUsrImageId, int.Parse(userId));
 
             if(image != null)
             {

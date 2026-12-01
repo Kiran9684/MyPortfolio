@@ -17,15 +17,10 @@ namespace MyPortfolio.DataAccess.Repositories
             this._logger = logger;
         }
 
-        public async Task<User> FindUserAsync(string? emailAddress = null,string? userId = null,bool readOnly = true, bool includeProfilePicture = false)
+        public async Task<User> FindUserAsync(string? emailAddress = null,string? userId = null,bool readOnly = true)
         {
             IQueryable<User> query = _dbContext.Users;
             User? user = null;
-
-            if (includeProfilePicture)
-            {
-                query = query.Include(user => user.ProfilePicture);
-            }
 
             if(readOnly)
             {
@@ -62,13 +57,30 @@ namespace MyPortfolio.DataAccess.Repositories
             return await _dbContext.SaveChangesAsync();
         }
 
-        public async Task<UserProfilePicture> ReadUserImage(Guid imageId, int userId)
+        public async Task<UserProfilePicture> GetUserImageAsync(Guid imageId, int userId, bool readOnly = true)
         {
             UserProfilePicture? picture = null;
-            
-            picture = await _dbContext.Pictures.AsNoTracking().SingleOrDefaultAsync(p => p.UserId == userId && p.PublicImageId ==imageId);
+            var query = _dbContext.Pictures;
+            if (readOnly)
+            {
+                query.AsNoTracking();
+            }
+
+            picture = await query.SingleOrDefaultAsync(p => p.UserId == userId && p.PublicImageId ==imageId);
 
             return picture;
+        }
+
+        public async Task<Guid?> ReadUserImageIdAsync(int userId)
+        {
+            var imageId = await(
+                _dbContext.Pictures
+                .Where(p => p.UserId == userId)
+                .Select(p => p.PublicImageId)
+                .SingleOrDefaultAsync()
+                );
+
+            return imageId;
         }
     }
 }
