@@ -18,6 +18,10 @@ namespace MyPortfolio.DataAccess.EntityConfigs
             builder.HasIndex(p => p.PublicImageId).IsUnique();
             builder.Property(p => p.ImageType).HasColumnType("varchar(25)");
             builder.Property(p => p.ImageData).HasColumnType("varbinary(max)");
+            builder.Property(p => p.CreatedDateTime).HasColumnType("datetime").HasDefaultValueSql("GETDATE()").IsRequired();
+            builder.Property(p => p.CreatedUserId).HasColumnType("int").HasDefaultValue(-1).IsRequired();
+            builder.Property(p => p.ModifiedDateTime).HasColumnType("datetime");
+            builder.Property(p => p.ModifiedUserId).HasColumnType("int");
             builder.HasOne<User>(p => p.User)
                 .WithOne(u => u.ProfilePicture)
                 .HasForeignKey<UserProfilePicture>(p => p.UserId);
