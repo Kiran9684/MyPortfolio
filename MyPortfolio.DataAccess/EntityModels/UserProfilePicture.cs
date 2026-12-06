@@ -15,5 +15,9 @@ namespace MyPortfolio.DataAccess.EntityModels
 
         public int? UserId { get; set; }
         public User? User { get; set; }
+        public DateTime CreatedDateTime { get; set; }
+        public int CreatedUserId { get; set; }
+        public DateTime? ModifiedDateTime { get; set; }
+        public int? ModifiedUserId { get; set; }
     }
 }

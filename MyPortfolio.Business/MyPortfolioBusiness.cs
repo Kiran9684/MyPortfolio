@@ -218,7 +218,8 @@ namespace MyPortfolio.Business
                         image.ImageData = imageData;
                         image.ImageType = imageType;
                         image.PublicImageId = publicProfilePicId;
-                                        
+                        image.ModifiedDateTime = DateTime.Now;
+                        image.ModifiedUserId = int.Parse(userDetail.UserId);
                         _logger.LogInformation("[UpdateProfilePictureAsync] Existing profile picture found. Replacing image content. UserId: {UserId}", user.Id);
                     }
                     else
@@ -229,7 +230,9 @@ namespace MyPortfolio.Business
                         {
                             ImageData = imageData,
                             ImageType = imageType,
-                            PublicImageId = publicProfilePicId
+                            PublicImageId = publicProfilePicId,
+                            CreatedDateTime = DateTime.Now,
+                            CreatedUserId   = int.Parse(userDetail.UserId)
                         };
 
                         user.ProfilePicture = profilePic;
